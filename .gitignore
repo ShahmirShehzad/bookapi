@@ -291,6 +291,19 @@ FakesAssemblies/
 .ntvs_analysis.dat
 node_modules/
 
+# React / Node.js
+clientapp/node_modules/
+clientapp/build/
+clientapp/.env.local
+clientapp/.env.development.local
+clientapp/.env.test.local
+clientapp/.env.production.local
+clientapp/npm-debug.log*
+clientapp/yarn-debug.log*
+clientapp/yarn-error.log*
+package-lock.json
+yarn.lock
+
 # Visual Studio 6 build log
 *.plg
 

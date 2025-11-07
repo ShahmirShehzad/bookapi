@@ -159,10 +159,16 @@ namespace api_demo.Controllers
             }
         }
 
-        [Authorize(Policy = "CanFeatureBook")]
+        [Authorize]
         [HttpPatch("{id}/feature")]
         public async Task<IActionResult> FeatureBook(Guid id)
         {
+            // Pure permission-based check
+            if (!User.HasClaim("Permission", "CanFeatureBook"))
+            {
+                return Forbid();
+            }
+
             var book = await _context.Books.FindAsync(id);
             if (book == null)
                 return NotFound();

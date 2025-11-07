@@ -12,6 +12,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
+// Configure CORS for React app
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactApp", policy =>
+    {
+        policy.WithOrigins("http://localhost:3000", "https://localhost:3000")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
 // Swagger with JWT support
 builder.Services.AddSwaggerGen(c =>
 {
@@ -61,8 +73,7 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>()
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin"));
-    options.AddPolicy("CanFeatureBook", policy =>
-        policy.RequireClaim("Permission", "CanFeatureBook"));
+
 });
 
 // JWT Authentication
@@ -87,13 +98,18 @@ builder.Services.AddAuthentication(options =>
 var app = builder.Build();
 
 // Middleware pipeline
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+//if (app.Environment.IsDevelopment())
+//{
+//    app.UseSwagger();
+//    app.UseSwaggerUI();
+//}
+
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
+
+app.UseCors("ReactApp");
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -110,12 +126,12 @@ using (var scope = app.Services.CreateScope())
         if (!await roleManager.RoleExistsAsync(role))
             await roleManager.CreateAsync(new IdentityRole(role));
     }
-    var adminRole = await roleManager.FindByNameAsync("Admin");
-    var claims = await roleManager.GetClaimsAsync(adminRole);
+    var userRole = await roleManager.FindByNameAsync("User");
+    var claims = await roleManager.GetClaimsAsync(userRole);
 
     if (!claims.Any(c => c.Type == "Permission" && c.Value == "CanFeatureBook"))
     {
-        await roleManager.AddClaimAsync(adminRole, new System.Security.Claims.Claim("Permission", "CanFeatureBook"));
+        await roleManager.AddClaimAsync(userRole, new System.Security.Claims.Claim("Permission", "CanFeatureBook"));
     }
 }
 
